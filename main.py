@@ -3,7 +3,10 @@
 # Reads one batch of knapsack cases from /input/<id>.in and writes one
 # optimal total value per case to /output/<id>.out. File I/O throughout:
 # standard input is closed and standard output is not read by the grader.
-# Local convenience: `python3 main.py <input> [<output>]`.
+# The directories come from MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR when
+# the harness sets them (its process driver), falling back to /input and
+# /output (the sandbox mounts). Local convenience:
+# `python3 main.py <input> [<output>]`.
 #
 # Every case meets at least one of four bounds (RULES.txt), so per case the
 # cheapest exact method whose bound holds is picked:
@@ -179,14 +182,16 @@ def main(argv):
         in_path = argv[1]
         out_path = argv[2] if len(argv) > 2 else None
     else:
-        names = sorted(os.listdir("/input"))
-        in_path = os.path.join("/input", names[0])
+        in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+        out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+        names = sorted(os.listdir(in_dir))
+        in_path = os.path.join(in_dir, names[0])
         out_path = None
     if out_path is None:
         stem = os.path.basename(in_path)
         if stem.endswith(".in"):
             stem = stem[:-3]
-        out_path = os.path.join("/output", stem + ".out")
+        out_path = os.path.join(out_dir, stem + ".out")
     with open(in_path, "rb") as f:
         nums = list(map(int, f.read().split()))
     answers = []
